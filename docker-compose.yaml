@@ -4,36 +4,28 @@ services:
     image: postgres:18.1
     restart: always
     container_name: postgres
-    environment:
-      - POSTGRES_USER=${DB_USER}
-      - POSTGRES_DB=${DB_NAME}
-      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    env_file:
+      - ./.env
     volumes:
       - db-data:/var/lib/postgresql
 
   django_gateway:
-    container_name: ${PROJECT_NAME}_gateway
+    container_name: django_gateway
     build:
       context: ./
     restart: always
     ports:
-      - "8800:8000"
+      - "8000:8000"
     depends_on:
       - postgres
     command: >
-      sh -c "python test_project/manage.py collectstatic --noinput &&
-             python test_project/manage.py loaddata innit.json &&
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             python manage.py loaddata innit.json &&
+             python manage.py get_rates_for_today_ukr_national_bank &&
              gunicorn config.wsgi:application --bind 0.0.0.0:8000"
-
-    environment:
-      - DB_NAME=${DB_NAME}
-      - DB_USER=${DB_USER}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DEBUG=${DEBUG}
-      - SECRET_KEY=${SECRET_KEY}
-      - PROJECT_NAME=${PROJECT_NAME}
+    env_file:
+      - ./.env
 
 volumes:
   db-data:

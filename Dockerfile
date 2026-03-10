@@ -1,26 +1,37 @@
-FROM python:3.14.2-slim
+FROM python:3.14.2-slim AS builder
 
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PDM_CHECK_UPDATE=false
 
-WORKDIR /test-project
+WORKDIR /app
 
-# Install system dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends libpq-dev gcc && \
+    pip install -U pdm
+
+COPY pyproject.toml pdm.lock ./ 
+
+RUN pdm install --prod --frozen-lockfile --no-editable
+
+FROM python:3.14.2-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/app/.venv/bin:$PATH" \
+    PYTHONPATH="/app"
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libpq5 && \
+    apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Install PDM and project dependencies
-RUN pip install --no-cache-dir pdm
-COPY pyproject.toml pdm.lock ./
-RUN pdm install --prod --frozen-lockfile --no-editable --no-self
+COPY --from=builder /app/.venv /app/.venv
 
-# Copy the rest of your application
-COPY . .
-
-# Ensure setuptools is present for drf-yasg
-RUN pip install setuptools
+COPY test_project/ .
 
 EXPOSE 8000
-CMD ["pdm", "run", "gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]

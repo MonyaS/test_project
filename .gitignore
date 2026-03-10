@@ -123,8 +123,8 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.env
-.venv
+#.env
+.venvte
 env/
 venv/
 ENV/

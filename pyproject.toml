@@ -11,6 +11,7 @@ dependencies = [
     "django-environ==0.12.0",
     "djangorestframework==3.15.2",
     "djangorestframework-simplejwt==5.5.1",
+    "django-simple-history==3.8.0",
     "PyJWT==2.11.0",
     "sqlparse==0.5.3",
     "typing-extensions==4.12.2",
@@ -18,7 +19,7 @@ dependencies = [
     "psycopg2-binary~=2.9.10",
     "requests>=2.32.5",
     "celery>=5.6.2",
-    "setuptools",
+    "setuptools<=80.10.2",
     "pip>=26.0",
     "gunicorn==21.2.0",
 

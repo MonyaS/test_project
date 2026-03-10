@@ -3,7 +3,7 @@ from rest_framework import generics
 from rest_framework.response import Response
 
 from apps.prices.models import Price
-from apps.prices.services import get_prices_for_product_and_date
+from apps.prices.services import get_prices_for_product_and_date, update_prices_for_all_products
 from apps.prices.services.annotate_growing_rate_service import annotate_growing_rate_service
 from apps.products.serializers import (
     ProductsListSerializer,
@@ -22,6 +22,7 @@ class GetProductsListView(generics.GenericAPIView):
             Prefetch('product_prices', queryset=Price.objects.order_by('-created_at'))
         )
 
+        update_prices_for_all_products()
         queryset = annotate_growing_rate_service(queryset)
 
         sort_field = params.validated_data["sort_by"]
